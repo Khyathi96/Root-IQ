@@ -1,0 +1,2647 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "2.0",
+  "synthetic_only": true,
+  "incidents": [
+    {
+      "incident": {
+        "incident_id": "INC-AUTH-002",
+        "title": "Authentication Token Validation Failures",
+        "affected_service": "auth-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-1",
+        "incident_type": "authentication failures",
+        "start_time": "2026-11-02T10:10:00Z",
+        "end_time": "2026-11-02T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-02T10:00:00Z",
+          "end": "2026-11-02T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-02T10:10:00Z",
+          "end": "2026-11-02T10:15:00Z"
+        },
+        "summary": "Authentication Token Validation Failures: telemetry indicates authentication failures; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-AUTH-002-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:00:00Z",
+          "observation": {
+            "metric": "authentication_failure_rate_pct",
+            "value": 0.3,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "metric": "authentication_failure_rate_pct",
+            "value": 34,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:08:00Z",
+          "observation": {
+            "release_id": "release-2.1.0",
+            "change_summary": "Synthetic application/configuration change affecting authentication failures.",
+            "change_ticket": "CHG-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:09:00Z",
+          "observation": {
+            "release_id": "config-2.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-002-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:11:05Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "JWT signature validation failed because the key ID was not present in the local key set.",
+            "request_id": "REQ-02-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Authentication Token Validation Failures is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-02-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-02-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "dependency": "identity-provider",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-AUTH-002-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "auth-service",
+          "timestamp": "2026-11-02T10:12:00Z",
+          "observation": {
+            "dependency": "identity-provider",
+            "signal": "diagnostic_observation",
+            "value": "Identity-provider availability and response latency remained within normal bounds.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-CACHE-001",
+        "title": "Product Catalog Cache Stampede",
+        "affected_service": "catalog-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-2",
+        "incident_type": "cache stampede",
+        "start_time": "2026-11-01T10:10:00Z",
+        "end_time": "2026-11-01T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-01T10:00:00Z",
+          "end": "2026-11-01T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-01T10:10:00Z",
+          "end": "2026-11-01T10:15:00Z"
+        },
+        "summary": "Product Catalog Cache Stampede: telemetry indicates cache stampede; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-CACHE-001-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:00:00Z",
+          "observation": {
+            "metric": "cache_hit_ratio_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "metric": "cache_hit_ratio_pct",
+            "value": 18,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:08:00Z",
+          "observation": {
+            "release_id": "release-1.1.0",
+            "change_summary": "Synthetic application/configuration change affecting cache stampede.",
+            "change_ticket": "CHG-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:09:00Z",
+          "observation": {
+            "release_id": "config-1.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-001-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Cache miss rate exceeded the configured alert threshold.",
+            "request_id": "REQ-01-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Product Catalog Cache Stampede is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-01-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-01-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "dependency": "catalog-db",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CACHE-001-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-01T10:12:00Z",
+          "observation": {
+            "dependency": "catalog-db",
+            "signal": "diagnostic_observation",
+            "value": "Database CPU remained below its critical threshold; this weakens but does not eliminate database saturation as the initiating cause.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-CATALOG-007",
+        "title": "Catalog Configuration Regression",
+        "affected_service": "catalog-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-3",
+        "incident_type": "invalid feature configuration",
+        "start_time": "2026-11-07T10:10:00Z",
+        "end_time": "2026-11-07T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-07T10:00:00Z",
+          "end": "2026-11-07T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-07T10:10:00Z",
+          "end": "2026-11-07T10:15:00Z"
+        },
+        "summary": "Catalog Configuration Regression: telemetry indicates invalid feature configuration; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-CATALOG-007-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:00:00Z",
+          "observation": {
+            "metric": "http_5xx_rate_pct",
+            "value": 0.2,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "metric": "http_5xx_rate_pct",
+            "value": 12.4,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:08:00Z",
+          "observation": {
+            "release_id": "release-7.1.0",
+            "change_summary": "Synthetic application/configuration change affecting invalid feature configuration.",
+            "change_ticket": "CHG-007"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:09:00Z",
+          "observation": {
+            "release_id": "config-7.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-007-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Response serialization failed: unexpected enum value in catalog response.",
+            "request_id": "REQ-07-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Catalog Configuration Regression is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-07-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-07-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "dependency": "configuration-service",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-CATALOG-007-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "catalog-service",
+          "timestamp": "2026-11-07T10:12:00Z",
+          "observation": {
+            "dependency": "configuration-service",
+            "signal": "diagnostic_observation",
+            "value": "Downstream database response time remained stable.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-INV-003",
+        "title": "Inventory Availability Mismatch",
+        "affected_service": "inventory-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-2",
+        "incident_type": "stale inventory data",
+        "start_time": "2026-11-03T10:10:00Z",
+        "end_time": "2026-11-03T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-03T10:00:00Z",
+          "end": "2026-11-03T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-03T10:10:00Z",
+          "end": "2026-11-03T10:15:00Z"
+        },
+        "summary": "Inventory Availability Mismatch: telemetry indicates stale inventory data; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-INV-003-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:00:00Z",
+          "observation": {
+            "metric": "consumer_lag_messages",
+            "value": 12,
+            "unit": "messages",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "metric": "consumer_lag_messages",
+            "value": 18450,
+            "unit": "messages",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:08:00Z",
+          "observation": {
+            "release_id": "release-3.1.0",
+            "change_summary": "Synthetic application/configuration change affecting stale inventory data.",
+            "change_ticket": "CHG-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:09:00Z",
+          "observation": {
+            "release_id": "config-3.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-003-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Inventory read model version is behind the latest reservation event offset.",
+            "request_id": "REQ-03-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Inventory Availability Mismatch is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-03-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-03-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "dependency": "inventory-events",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-INV-003-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "inventory-service",
+          "timestamp": "2026-11-03T10:12:00Z",
+          "observation": {
+            "dependency": "inventory-events",
+            "signal": "diagnostic_observation",
+            "value": "Database query latency remained normal during the mismatch window.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-NOTIFY-004",
+        "title": "Notification Delivery Backlog",
+        "affected_service": "notification-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-3",
+        "incident_type": "message queue backlog",
+        "start_time": "2026-11-04T10:10:00Z",
+        "end_time": "2026-11-04T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-04T10:00:00Z",
+          "end": "2026-11-04T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-04T10:10:00Z",
+          "end": "2026-11-04T10:15:00Z"
+        },
+        "summary": "Notification Delivery Backlog: telemetry indicates message queue backlog; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:00:00Z",
+          "observation": {
+            "metric": "queue_depth_messages",
+            "value": 140,
+            "unit": "messages",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "metric": "queue_depth_messages",
+            "value": 26800,
+            "unit": "messages",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:08:00Z",
+          "observation": {
+            "release_id": "release-4.1.0",
+            "change_summary": "Synthetic application/configuration change affecting message queue backlog.",
+            "change_ticket": "CHG-004"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:09:00Z",
+          "observation": {
+            "release_id": "config-4.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-004-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Notification worker has no available execution slot; message returned to queue.",
+            "request_id": "REQ-04-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Notification Delivery Backlog is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-04-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-04-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "dependency": "notification-queue",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-NOTIFY-004-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "notification-service",
+          "timestamp": "2026-11-04T10:12:00Z",
+          "observation": {
+            "dependency": "notification-queue",
+            "signal": "diagnostic_observation",
+            "value": "Provider API latency remained within its normal range.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-PROFILE-009",
+        "title": "User Profile API Connection Exhaustion",
+        "affected_service": "profile-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-1",
+        "incident_type": "database connection pool exhaustion",
+        "start_time": "2026-11-09T10:10:00Z",
+        "end_time": "2026-11-09T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-09T10:00:00Z",
+          "end": "2026-11-09T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-09T10:10:00Z",
+          "end": "2026-11-09T10:15:00Z"
+        },
+        "summary": "User Profile API Connection Exhaustion: telemetry indicates database connection pool exhaustion; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-PROFILE-009-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:00:00Z",
+          "observation": {
+            "metric": "db_pool_active_pct",
+            "value": 31,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "metric": "db_pool_active_pct",
+            "value": 100,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:08:00Z",
+          "observation": {
+            "release_id": "release-9.1.0",
+            "change_summary": "Synthetic application/configuration change affecting database connection pool exhaustion.",
+            "change_ticket": "CHG-009"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:09:00Z",
+          "observation": {
+            "release_id": "config-9.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-009-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:11:05Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Connection acquisition timed out; pool has no idle connections.",
+            "request_id": "REQ-09-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "User Profile API Connection Exhaustion is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-09-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-09-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "dependency": "profile-db",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-PROFILE-009-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "profile-service",
+          "timestamp": "2026-11-09T10:12:00Z",
+          "observation": {
+            "dependency": "profile-db",
+            "signal": "diagnostic_observation",
+            "value": "Database CPU remained at 42%, weakening a database compute saturation explanation.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-REPORT-010",
+        "title": "Scheduled Reporting Jobs Running Out of Memory",
+        "affected_service": "reporting-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-3",
+        "incident_type": "memory leak in batch processing",
+        "start_time": "2026-11-10T10:10:00Z",
+        "end_time": "2026-11-10T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-10T10:00:00Z",
+          "end": "2026-11-10T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-10T10:10:00Z",
+          "end": "2026-11-10T10:15:00Z"
+        },
+        "summary": "Scheduled Reporting Jobs Running Out of Memory: telemetry indicates memory leak in batch processing; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-REPORT-010-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:00:00Z",
+          "observation": {
+            "metric": "heap_utilization_pct",
+            "value": 46,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "metric": "heap_utilization_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:08:00Z",
+          "observation": {
+            "release_id": "release-10.1.0",
+            "change_summary": "Synthetic application/configuration change affecting memory leak in batch processing.",
+            "change_ticket": "CHG-010"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:09:00Z",
+          "observation": {
+            "release_id": "config-10.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-010-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Worker terminated after Java heap space error while merging report partitions.",
+            "request_id": "REQ-10-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Scheduled Reporting Jobs Running Out of Memory is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-10-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-10-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "dependency": "report-worker",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-REPORT-010-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "reporting-service",
+          "timestamp": "2026-11-10T10:12:00Z",
+          "observation": {
+            "dependency": "report-worker",
+            "signal": "diagnostic_observation",
+            "value": "Input batch size and arrival rate remained close to baseline.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-SEARCH-005",
+        "title": "Search Results Missing Recent Products",
+        "affected_service": "search-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-2",
+        "incident_type": "search index synchronization lag",
+        "start_time": "2026-11-05T10:10:00Z",
+        "end_time": "2026-11-05T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-05T10:00:00Z",
+          "end": "2026-11-05T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-05T10:10:00Z",
+          "end": "2026-11-05T10:15:00Z"
+        },
+        "summary": "Search Results Missing Recent Products: telemetry indicates search index synchronization lag; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-SEARCH-005-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:00:00Z",
+          "observation": {
+            "metric": "indexing_rejection_rate_pct",
+            "value": 0,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "metric": "indexing_rejection_rate_pct",
+            "value": 22.5,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:08:00Z",
+          "observation": {
+            "release_id": "release-5.1.0",
+            "change_summary": "Synthetic application/configuration change affecting search index synchronization lag.",
+            "change_ticket": "CHG-005"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:09:00Z",
+          "observation": {
+            "release_id": "config-5.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-005-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Document rejected: field attributes expected object but received string.",
+            "request_id": "REQ-05-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Search Results Missing Recent Products is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-05-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-05-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "dependency": "search-index",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SEARCH-005-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "search-service",
+          "timestamp": "2026-11-05T10:12:00Z",
+          "observation": {
+            "dependency": "search-index",
+            "signal": "diagnostic_observation",
+            "value": "Search cluster CPU and query latency remained normal.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-SHIP-008",
+        "title": "Shipment Tracking Requests Timing Out",
+        "affected_service": "shipping-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-2",
+        "incident_type": "downstream dependency timeout",
+        "start_time": "2026-11-08T10:10:00Z",
+        "end_time": "2026-11-08T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-08T10:00:00Z",
+          "end": "2026-11-08T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-08T10:10:00Z",
+          "end": "2026-11-08T10:15:00Z"
+        },
+        "summary": "Shipment Tracking Requests Timing Out: telemetry indicates downstream dependency timeout; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-SHIP-008-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:00:00Z",
+          "observation": {
+            "metric": "dependency_timeout_rate_pct",
+            "value": 0.4,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "metric": "dependency_timeout_rate_pct",
+            "value": 17.8,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:08:00Z",
+          "observation": {
+            "release_id": "release-8.1.0",
+            "change_summary": "Synthetic application/configuration change affecting downstream dependency timeout.",
+            "change_ticket": "CHG-008"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:09:00Z",
+          "observation": {
+            "release_id": "config-8.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-008-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:11:05Z",
+          "observation": {
+            "level": "WARN",
+            "message": "Carrier adapter deadline exceeded before upstream response completed.",
+            "request_id": "REQ-08-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Shipment Tracking Requests Timing Out is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-08-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-08-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "dependency": "carrier-api",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-SHIP-008-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "shipping-service",
+          "timestamp": "2026-11-08T10:12:00Z",
+          "observation": {
+            "dependency": "carrier-api",
+            "signal": "diagnostic_observation",
+            "value": "Shipping-service CPU and memory remained within normal operating ranges.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "incident": {
+        "incident_id": "INC-UPLOAD-006",
+        "title": "Document Upload Failures",
+        "affected_service": "document-service",
+        "environment": "synthetic-staging",
+        "severity": "SEV-1",
+        "incident_type": "object storage throttling",
+        "start_time": "2026-11-06T10:10:00Z",
+        "end_time": "2026-11-06T10:15:00Z",
+        "baseline_window": {
+          "start": "2026-11-06T10:00:00Z",
+          "end": "2026-11-06T10:05:00Z"
+        },
+        "incident_window": {
+          "start": "2026-11-06T10:10:00Z",
+          "end": "2026-11-06T10:15:00Z"
+        },
+        "summary": "Document Upload Failures: telemetry indicates object storage throttling; evidence is synthetic and designed for RootIQ investigation testing.",
+        "human_review_required": true,
+        "automated_remediation_allowed": false
+      },
+      "evidence": [
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-001",
+          "source_type": "metric",
+          "source_record_id": "MET-001",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:00:00Z",
+          "observation": {
+            "metric": "storage_throttle_rate_pct",
+            "value": 0.1,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-002",
+          "source_type": "metric",
+          "source_record_id": "MET-002",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "metric": "storage_throttle_rate_pct",
+            "value": 29,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-003",
+          "source_type": "metric",
+          "source_record_id": "MET-003",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-004",
+          "source_type": "metric",
+          "source_record_id": "MET-004",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-005",
+          "source_type": "metric",
+          "source_record_id": "MET-005",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic illustrative measurement; not production telemetry."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-006",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-001",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:08:00Z",
+          "observation": {
+            "release_id": "release-6.1.0",
+            "change_summary": "Synthetic application/configuration change affecting object storage throttling.",
+            "change_ticket": "CHG-006"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-007",
+          "source_type": "deployment_change",
+          "source_record_id": "DEP-002",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:09:00Z",
+          "observation": {
+            "release_id": "config-6.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-006-B"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic change record; timing alone does not prove causation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-008",
+          "source_type": "application_log",
+          "source_record_id": "LOG-001",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:11:05Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Object storage returned 503 SlowDown; immediate retry scheduled.",
+            "request_id": "REQ-06-001"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-009",
+          "source_type": "application_log",
+          "source_record_id": "LOG-002",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:18Z",
+          "observation": {
+            "level": "ERROR",
+            "message": "Document Upload Failures is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-06-002"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-010",
+          "source_type": "application_log",
+          "source_record_id": "LOG-003",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:13:02Z",
+          "observation": {
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-06-003"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": []
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-011",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-001",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "dependency": "object-storage",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-012",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-002",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        },
+        {
+          "evidence_id": "EV-INC-UPLOAD-006-013",
+          "source_type": "dependency_signal",
+          "source_record_id": "DEP-SIG-003",
+          "service": "document-service",
+          "timestamp": "2026-11-06T10:12:00Z",
+          "observation": {
+            "dependency": "object-storage",
+            "signal": "diagnostic_observation",
+            "value": "Application CPU remained moderate, so local compute saturation is not strongly supported.",
+            "unit": "text",
+            "status": "context"
+          },
+          "quality": {
+            "status": "observed",
+            "limitations": [
+              "Synthetic diagnostic signal; limited to this observation."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

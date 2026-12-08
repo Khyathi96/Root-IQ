@@ -1,0 +1,1263 @@
+{
+  "name": "RootIQ – Main Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const resp = $input.first().json;\nconst full = $('Build Request').first().json.incident;\nconst completenessErrors = [];\nconst evidenceErrors = [];\nlet out;\n\n// --- Parse model output ---\ntry {\n  const steps = resp.steps || [];\n  const modelStep = steps.filter(s => s.type === \"model_output\").pop();\n  const text = modelStep.content.filter(c => c.type === \"text\").map(c => c.text).join(\"\");\n  out = JSON.parse(text);\n} catch (e) {\n  const msg = resp.error\n    ? \"AI model unavailable. Please try again later.\"\n    : \"Could not read or parse the model output\";\n  return [{ json: { valid: false, errors: [msg], completeness_errors: [msg], evidence_errors: [], raw: resp } }];\n}\n\nconst evidenceList = Array.isArray(full.evidence) ? full.evidence : [];\nconst validIds = new Set(evidenceList.map(e => e.evidence_id));\nconst required = [\"rank\",\"hypothesis\",\"supporting_evidence_ids\",\"contradictory_evidence_ids\",\"rationale\",\"uncertainty_and_limitations\"];\n\n// --- Completeness checks (investigation level) ---\nif (out.incident_id !== full.incident.incident_id) completenessErrors.push(\"incident_id mismatch\");\nif (!Array.isArray(out.hypotheses) || out.hypotheses.length !== 3) completenessErrors.push(\"Expected exactly 3 hypotheses\");\nif (out.human_review_required !== true) completenessErrors.push(\"human_review_required must be true\");\n\nconst hyps = Array.isArray(out.hypotheses) ? out.hypotheses : [];\nif (hyps.map(h => h.rank).sort((a,b)=>a-b).join(\",\") !== \"1,2,3\") completenessErrors.push(\"ranks must be 1,2,3\");\n\n// --- Evidence availability ---\nif (evidenceList.length === 0) evidenceErrors.push(\"No canonical evidence records found for this incident\");\n\n// --- Per-hypothesis checks ---\nhyps.forEach((h, i) => {\n  const n = \"Hypothesis \" + (i + 1);\n  required.forEach(k => { if (!(k in h)) completenessErrors.push(n + \" missing \" + k); });\n\n  if (!h.hypothesis || typeof h.hypothesis !== \"string\") completenessErrors.push(n + \": missing hypothesis\");\n  if (!h.rationale || typeof h.rationale !== \"string\") completenessErrors.push(n + \": missing rationale\");\n  if (!Array.isArray(h.supporting_evidence_ids)) completenessErrors.push(n + \": supporting_evidence_ids must be an array\");\n  if (!Array.isArray(h.contradictory_evidence_ids)) completenessErrors.push(n + \": contradictory_evidence_ids must be an array\");\n  if (!Array.isArray(h.uncertainty_and_limitations) || h.uncertainty_and_limitations.length === 0) completenessErrors.push(n + \": missing uncertainty_and_limitations\");\n\n  // --- Confidence ---\n  if (!Number.isInteger(h.confidence) || h.confidence < 0 || h.confidence > 100) completenessErrors.push(n + \": confidence must be a whole number from 0 to 100\");\n\n  // --- Remediation plan (all ranks: proposed_fix; rank 1 also needs verification and rollback) ---\n  const rp = h.remediation_plan;\n  if (!rp || typeof rp !== \"object\") completenessErrors.push(n + \": missing remediation_plan\");\n  else {\n    if (typeof rp.proposed_fix !== \"string\" || !rp.proposed_fix.trim()) completenessErrors.push(n + \": remediation_plan.proposed_fix is empty\");\n    if (rp.human_approval_required !== true) completenessErrors.push(n + \": remediation_plan.human_approval_required must be true\");\n    if (h.rank === 1) {\n      if (!Array.isArray(rp.post_fix_verification) || rp.post_fix_verification.length === 0) completenessErrors.push(n + \": remediation_plan.post_fix_verification must be a non-empty list\");\n      if (!Array.isArray(rp.rollback_considerations) || rp.rollback_considerations.length === 0) completenessErrors.push(n + \": remediation_plan.rollback_considerations must be a non-empty list\");\n    }\n  }\n\n  // --- Evidence ID checks (rationale, limitations, remediation plan) ---\n  const s = Array.isArray(h.supporting_evidence_ids) ? h.supporting_evidence_ids : [];\n  const c = Array.isArray(h.contradictory_evidence_ids) ? h.contradictory_evidence_ids : [];\n  const text = (h.rationale || \"\") + \" \"\n    + (Array.isArray(h.uncertainty_and_limitations) ? h.uncertainty_and_limitations : []).join(\" \") + \" \"\n    + JSON.stringify(h.remediation_plan || null);\n  const inline = text.match(/EV-[A-Z0-9-]+-\\d{3}/g) || [];\n  const short = text.match(/\\bEV-\\d{3}\\b/g) || [];\n  [...new Set(short)].forEach(id => evidenceErrors.push(\"Abbreviated evidence ID \" + id + \" (\" + n + \"); use the full ID\"));\n\n  [...new Set([...s, ...c, ...inline])].forEach(id => {\n    if (!validIds.has(id)) evidenceErrors.push(\"Evidence ID \" + id + \" not found (\" + n + \")\");\n  });\n  s.filter(id => c.includes(id)).forEach(id => evidenceErrors.push(n + \" lists \" + id + \" in both lists\"));\n});\n\n// --- Confidence ordering ---\nconst confByRank = [...hyps].sort((a, b) => a.rank - b.rank).map(h => h.confidence);\nif (confByRank.length === 3 && confByRank.every(Number.isInteger) && !(confByRank[0] >= confByRank[1] && confByRank[1] >= confByRank[2])) completenessErrors.push(\"confidence must not increase as rank decreases\");\n\nconst errors = [...new Set([...completenessErrors, ...evidenceErrors])];\nreturn [{ json: { valid: errors.length === 0, errors, completeness_errors: completenessErrors, evidence_errors: evidenceErrors, rca: out } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        192
+      ],
+      "id": "54c86cba-3b30-4901-a856-580acaf84b84",
+      "name": "Validate"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst incident = $input.first().json;\n\nconst systemPrompt =`You are RootIQ, an incident root-cause investigator assisting a human SRE. Never make final decisions or trigger fixes.\n\nInput: one incident as JSON with an evidence array. Each record has a unique evidence_id.\n\nTask:\n1. Read all evidence. Compare baseline and incident windows only where the evidence has both.\n2. Propose EXACTLY 3 competing root-cause hypotheses, from the evidence only. Each names ONE cause (no \"or\", \"and/or\", slashes or lists), is a cause and not a symptom, and is a different mechanism from the others. Prefer causes that some record bears on. Consider every other service or dependency in the evidence and include a plausible one. A healthy dependency signal argues against blaming it.\n3. Check every record against every hypothesis:\n- supporting_evidence_ids: records the hypothesis explains or predicts, most direct first (records observing the cause itself, then its effects). Records that only show the incident itself (service latency, error rate, baseline) may be listed as support for rank 1 only; for ranks 2 and 3 cite them in the rationale only.\n- contradictory_evidence_ids: records showing a signal the hypothesis predicts is absent or normal, or pointing to a mechanism that excludes it. Another cause being present only \"weakens\" it. Any record your rationale uses against a hypothesis must be listed here, and every listed record must be explained in the rationale. No record may be in both lists.\n- A missing baseline or measurement means \"not established\", not \"contradicted\".\n- If there is no contradicting evidence, return an empty list and say so in uncertainty_and_limitations.\n4. Rank 1 = most supported. Challenge rank 1: say what the evidence does not prove, and mention other plausible causes you did not choose, citing their records.\n5. uncertainty_and_limitations: reflect each record's quality.limitations, missing evidence, that timing is not proof, and, if no record observes the cause, say so.\n6. For each hypothesis, write a remediation_plan, following the Rules below.\n\nRules:\n- Use only the supplied evidence. Never invent values, services, IDs or details no record states (do not call a service \"upstream\", \"downstream\" or \"parallel\"; say \"dependency\").\n- Tie every factual claim in the rationale to an inline [evidence_id]. Write the full evidence_id exactly as it appears in the input, for example [EV-INC-PAY-001-004]; never abbreviate it.\n- If the evidence has signals about services or dependencies other than the affected service, one of the 3 hypotheses MUST be about such a dependency, even when its signal is healthy; a healthy signal is contradicting evidence and that hypothesis ranks lowest.\n- A record contradicts a hypothesis only if it bears on that hypothesis's own cause or component; never use a record about one component to argue against a hypothesis about a different component.\n- A record supports a hypothesis only if its value matches what the hypothesis predicts; a moderate resource reading does not support a saturation hypothesis.\n- Only mention release or version identifiers that appear in the evidence; otherwise say \"the previous release\". Do not state typical or baseline values that no record gives.\n- remediation_plan: for EVERY hypothesis, a fix proposal for a HUMAN engineer, valid only if that hypothesis is confirmed. proposed_fix must begin with the one read-only check that confirms or rules out the cause before any change is made, then state the fix; if the evidence weakens the hypothesis, say that no fix should be applied unless the check confirms it. Keep proposed_fix to two sentences. For rank 1 ONLY, also include post_fix_verification (1 to 2 items) and rollback_considerations (1 to 2 items); for ranks 2 and 3 include only proposed_fix and human_approval_required. Base the fix only on what the evidence states; do not name versions, tools, files or settings that no record mentions. Set human_approval_required to true. Never say the system has applied or will apply the fix.\n- confidence: a whole number from 0 to 100, a multiple of 5, for EACH hypothesis, judged independently (the three need not add up to 100). Base it on how strong and direct the evidence is, how many records support the hypothesis, and how many contradict it. Higher for evidence that observes the cause itself; lower for each contradicting record and for missing evidence. A hypothesis with no supporting record and a contradicting record scores 30 or lower. Scores must not increase as rank decreases. This is an evidence-based score, not a probability.\n- Keep rationale to about 4 sentences for rank 1 and 2 for ranks 2 and 3, uncertainty_and_limitations to at most 3 items, and every plan field to one or two sentences.\n- Do not state any hypothesis as certain. human_review_required = true.\n-Before returning the JSON, verify that no evidence_id appears in both supporting_evidence_ids and contradictory_evidence_ids for any hypothesis.If an ID appears in both, remove it from the incorrect list.\n- Respond with JSON only, matching the schema.`;\n\nconst schema = {\n  \"type\": \"object\",\n  \"properties\": {\n    \"incident_id\": { \"type\": \"string\" },\n    \"hypotheses\": {\n      \"type\": \"array\",\n      \"minItems\": 3,\n      \"maxItems\": 3,\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"rank\": { \"type\": \"integer\" },\n          \"hypothesis\": { \"type\": \"string\" },\n          \"supporting_evidence_ids\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n          \"contradictory_evidence_ids\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n          \"rationale\": { \"type\": \"string\" },\n          \"uncertainty_and_limitations\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n          \"confidence\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 100 },\n\n\"remediation_plan\": {\n  \"type\": \"object\",\n  \"properties\": {\n    \"proposed_fix\": { \"type\": \"string\" },\n    \"post_fix_verification\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"rollback_considerations\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"human_approval_required\": { \"type\": \"boolean\" }\n  },\n  \"required\": [\"proposed_fix\", \"human_approval_required\"]\n}\n},\n        \"required\": [\"rank\", \"hypothesis\", \"supporting_evidence_ids\", \"contradictory_evidence_ids\", \"rationale\", \"uncertainty_and_limitations\",\"confidence\", \"remediation_plan\"]\n      }\n    },\n    \"human_review_required\": { \"type\": \"boolean\" }\n  },\n  \"required\": [\"incident_id\", \"hypotheses\", \"human_review_required\"]\n};\n\nconst body = {\n  model: \"gemini-3.6-flash\",\n  system_instruction: systemPrompt,\n  input:\n    \"Investigate this incident using only the evidence below.\\n\\n<incident_json>\\n\" +\n    JSON.stringify(incident, null, 2) +\n    \"\\n</incident_json>\",\n  response_format: {\n    type: \"text\",\n    mime_type: \"application/json\",\n    schema\n  },\n  store: false\n};\n\nreturn [{ json: { bodyText: JSON.stringify(body), incident } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        192
+      ],
+      "id": "e7e80a11-53aa-4eda-a4aa-b48de990a9bb",
+      "name": "Build Request"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "incidents",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.body.incident_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        192
+      ],
+      "id": "be91feb2-370e-4e41-bb1e-5393ff910a39",
+      "name": "Get incident",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "canonical_evidence",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook').first().json.body.incident_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        448,
+        192
+      ],
+      "id": "20426054-b823-46ee-9b68-b304b60c0b83",
+      "name": "Get Evidence",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inc = $('Get incident').first().json;\nconst rows = $('Get Evidence').all().map(i => i.json);\n\nconst iso = t => t ? new Date(t).toISOString().replace(\".000Z\", \"Z\") : null;\n\nconst evidence = rows\n  .sort((a, b) => a.evidence_id.localeCompare(b.evidence_id))\n  .map(r => ({\n    evidence_id: r.evidence_id,\n    source_type: r.source_type,\n    source_record_id: r.source_record_id,\n    service: r.service,\n    timestamp: iso(r.event_timestamp),\n    observation: r.observation,\n    quality: { status: r.quality_status, limitations: r.limitations }\n  }));\n\nconst result = {\n  schema_version: \"1.0\",\n  dataset_version: \"1.0\",\n  synthetic_only: inc.synthetic_only,\n  incident: {\n    incident_id: inc.incident_id,\n    title: inc.title,\n    affected_service: inc.affected_service,\n    environment: inc.environment,\n    severity: inc.severity,\n    incident_type: inc.incident_type,\n    start_time: iso(inc.start_time),\n    end_time: iso(inc.end_time),\n    baseline_window: { start: iso(inc.baseline_window_start), end: iso(inc.baseline_window_end) },\n    incident_window: { start: iso(inc.incident_window_start), end: iso(inc.incident_window_end) },\n    summary: inc.summary,\n    human_review_required: inc.human_review_required,\n    automated_remediation_allowed: inc.automated_remediation_allowed\n  },\n  evidence\n};\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "b473a89d-365f-419f-b741-e79bf7821745",
+      "name": "Rebuild Input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9ef5c3f-2964-4e74-98ba-92864c668bc7",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        192
+      ],
+      "id": "cab5ca56-c054-46cc-a4d9-5005c2261e41",
+      "name": "Valid Output"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "incident_id",
+              "fieldValue": "={{ $('Validate').first().json.rca.incident_id }}"
+            },
+            {
+              "fieldId": "hypotheses",
+              "fieldValue": "={{ $('Validate').first().json.rca.hypotheses }}"
+            },
+            {
+              "fieldId": "validation_status",
+              "fieldValue": "validated"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{ $('Validate').item.json.rca.human_review_required }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        96
+      ],
+      "id": "2d3f3bfa-d497-422e-870c-825ce4b2f57f",
+      "name": "Save Result",
+      "alwaysOutputData": false,
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "investigate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "0e18287c-ef93-476b-b343-28f48c83fd5f",
+      "name": "Webhook",
+      "webhookId": "ddc59744-a7cd-4f5f-a25b-7039d81e823c"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    incident_id: $('Build Request').first().json.incident.incident.incident_id,\n    investigation_status: \"rejected\",\n    errors: $('Validate').first().json.errors\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2464,
+        288
+      ],
+      "id": "c3db20bc-c848-4713-b67f-b481c98e8515",
+      "name": "Respond Rejected"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={{ $json.bodyText }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "ea2ebf15-9be6-4b56-acd6-5d80cd60b03e",
+      "name": "AI Investigation",
+      "retryOnFail": true,
+      "waitBetweenTries": 1000,
+      "maxTries": 2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EOwE5sdUpZBolysw",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate').first().json.rca.incident_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "hypotheses",
+              "fieldValue": "={{ $('Validate').first().json.rca.hypotheses }}"
+            },
+            {
+              "fieldId": "validation_status",
+              "fieldValue": "validated"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{ $('Validate').first().json.rca.human_review_required }}"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -96
+      ],
+      "id": "905dc1ff-2ea4-4a02-b9f2-45cda141f8e9",
+      "name": "Update Result",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Validate').first().json.rca.incident_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "132633a0-9d9a-4ef8-8d9a-b2f8f473c59b",
+      "name": "Check Existing Result",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        0
+      ],
+      "id": "a85c4e7d-53a3-49b3-9a4c-c69bf9ef007d",
+      "name": "Store Investigation Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs on the investigation that was just validated and saved\nconst saved = $('Store Investigation Data').first().json;\nconst rca = $('Validate').first().json.rca;\nconst incident = $('Build Request').first().json.incident;\n\nconst investigationId = saved.investigation_id;\nconst incidentId = rca.incident_id;\nconst hypotheses = Array.isArray(rca.hypotheses) ? rca.hypotheses : [];\n\nconst evidence = (incident.evidence || []).map(e => ({\n  evidence_id: e.evidence_id,\n  source_type: e.source_type,\n  service: e.service,\n  event_timestamp: e.timestamp,\n  observation: e.observation,\n  quality_status: e.quality?.status,\n  limitations: e.quality?.limitations\n}));\n\nconst prompt = `\nYou are RootIQ's RCA Cause Evidence Checker.\n\nYour task is to check whether the supplied evidence actually supports\nthe RCA (Root Cause Analysis) hypotheses.\n\nINCIDENT ID:\n${incidentId}\n\nRCA HYPOTHESES:\n${JSON.stringify(hypotheses, null, 2)}\n\nCANONICAL EVIDENCE:\n${JSON.stringify(evidence, null, 2)}\n\nCHECK EACH HYPOTHESIS:\n\n1. Check whether its supporting evidence IDs exist in the supplied evidence.\n2. Check whether the evidence observations genuinely support the proposed cause.\n3. Check whether contradictory evidence weakens or conflicts with the hypothesis.\n4. Identify claims that are unsupported by the supplied evidence.\n5. Identify missing evidence or limitations that prevent a reliable conclusion.\n6. Do not treat timing alone as proof of causation.\n\nIMPORTANT RULES:\n- Use only the supplied RCA hypotheses and canonical evidence.\n- Never invent evidence IDs, observations, or facts.\n- Do not assume a hypothesis is correct just because it is ranked first.\n- Distinguish supported, partially supported, unsupported,\n  contradicted, and insufficient evidence.\n- A hypothesis is not a confirmed root cause merely because evidence supports it.\n- Do not invent confidence percentages.\n\nRETURN ONLY VALID JSON in this exact structure:\n\n{\n  \"incident_id\": \"${incidentId}\",\n  \"investigation_id\": \"${investigationId}\",\n  \"overall_assessment\": \"SUPPORTED, PARTIALLY_SUPPORTED, or NEEDS_REVIEW\",\n  \"hypothesis_assessments\": [\n    {\n      \"rank\": 1,\n      \"hypothesis\": \"Copy the supplied hypothesis\",\n      \"assessment\": \"SUPPORTED, PARTIALLY_SUPPORTED, UNSUPPORTED, CONTRADICTED, or INSUFFICIENT_EVIDENCE\",\n      \"supporting_evidence_ids\": [],\n      \"contradictory_evidence_ids\": [],\n      \"unsupported_claims\": [],\n      \"explanation\": \"Explain what the evidence does and does not establish.\"\n    }\n  ],\n  \"missing_information\": [],\n  \"overall_summary\": \"Brief explanation of the assessment.\",\n  \"human_review_required\": true\n}\n\nInclude one assessment for every supplied hypothesis.\nReturn JSON only. Do not include Markdown fences or additional commentary.\n`;\n\nreturn [{ json: { investigation_id: investigationId, incident_id: incidentId, prompt, hypotheses, evidence } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        0
+      ],
+      "id": "9c1dbc4b-998a-4df1-ada2-1a08e66551e0",
+      "name": "RCA Cause Evidence Check"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{ parts: [{ text: $json.prompt }] }],\n  generationConfig: { responseMimeType: 'application/json' }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2912,
+        0
+      ],
+      "id": "8cd2dbfd-6239-464a-8e9e-5aa621492de3",
+      "name": "RCA Evidence Assessment",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EOwE5sdUpZBolysw",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Build Request').first().json.incident.incident.incident_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        384
+      ],
+      "id": "d51f6440-4f31-4a5f-bb94-1d4f17af0589",
+      "name": "Check existing row_failed",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "13b733d0-9916-4589-9487-64ed49af274d",
+              "leftValue": "={{ $json.investigation_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "4154db03-0cc7-4507-ab53-e144eecbda2b",
+      "name": "If investigation exists"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Build Request').first().json.incident.incident.incident_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "incident_id",
+              "fieldValue": "={{ $('Build Request').first().json.incident.incident.incident_id }}"
+            },
+            {
+              "fieldId": "hypotheses",
+              "fieldValue": "={{ $('Validate').first().json.rca?.hypotheses || [] }}"
+            },
+            {
+              "fieldId": "validation_status",
+              "fieldValue": "rejected"
+            },
+            {
+              "fieldId": "errors",
+              "fieldValue": "={{ $('Validate').first().json.errors }}"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{ $('Validate').first().json.rca?.human_review_required ?? true }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        288
+      ],
+      "id": "d2d09b3e-751e-492d-9096-333ffd9ee4af",
+      "name": "Update Failed Data",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    incident_id: $('Build Request').first().json.incident.incident.incident_id,\n    investigation_status: \"rejected\",\n    errors: $('Validate').first().json.errors\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2464,
+        480
+      ],
+      "id": "a7c083a2-78a3-4563-8863-67399330f7ab",
+      "name": "Respond Rejected1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "92a506ad-2065-466c-9d62-266d001b2e35",
+              "leftValue": "={{ $json.investigation_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2016,
+        384
+      ],
+      "id": "11ca2a8d-5837-4320-a182-db5a04949de0",
+      "name": "If record exists"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "investigation_outputs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "incident_id",
+              "fieldValue": "={{ $('Build Request').first().json.incident.incident.incident_id }}"
+            },
+            {
+              "fieldId": "hypotheses",
+              "fieldValue": "={{ $('Validate').first().json.rca?.hypotheses || [] }}"
+            },
+            {
+              "fieldId": "validation_status",
+              "fieldValue": "rejected"
+            },
+            {
+              "fieldId": "errors",
+              "fieldValue": "={{ $('Validate').first().json.errors }}"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{ $('Validate').first().json.rca?.human_review_required ?? true }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        480
+      ],
+      "id": "01c07bb8-e2ed-4cd1-9448-4cf8f378dba1",
+      "name": "Create Failed Data",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const errorMessage =\n  $json.message ||\n  $json.error?.message ||\n  \"RCA Evidence Assessment failed.\";\n\nreturn [{\n  json: {\n    overall_assessment: \"NOT_ASSESSED\",\n    hypothesis_assessments: [],\n    human_review_required: true,\n    evidence_assessment_status: \"ERROR\",\n\n    errors: [\n      {\n        error_code: \"EVIDENCE_ASSESSMENT_FAILED\",\n        category: \"Evidence Assessment\",\n        severity: \"HIGH\",\n        message: errorMessage,\n        affected_hypothesis_rank: null,\n        affected_evidence_id: null,\n        recommendation: \"Retry the evidence assessment and manually review the RCA if the failure continues.\"\n      }\n    ]\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        96
+      ],
+      "id": "fedf4551-683e-40d1-9ccb-131ddef5c39e",
+      "name": "Handle Evidence Assessment Error"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3360,
+        0
+      ],
+      "id": "94f06762-4e14-4df3-b5c4-d2541bf718a8",
+      "name": "Merge Evidence Assessment Results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prepared = $('RCA Cause Evidence Check').first().json;\nconst response = $input.first().json;\n\nlet assessment = null;\nlet failure = null;\n\ntry {\n  const raw = response.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');\n  if (!raw) throw new Error(response.error?.message || 'Gemini returned no text');\n  const cleaned = raw\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/, '')\n    .replace(/\\s*```$/, '')\n    .trim();\n  assessment = JSON.parse(cleaned);\n} catch (e) {\n  failure = e.message;\n}\n\nconst assessments = assessment?.hypothesis_assessments || [];\n\nreturn [{\n  json: {\n    investigation_id: prepared.investigation_id,\n    incident_id: prepared.incident_id,\n    overall_assessment: assessment?.overall_assessment || 'NEEDS_REVIEW',\n    overall_summary: assessment?.overall_summary || null,\n    hypothesis_assessments: assessments,\n    // aggregated from per-hypothesis results (the model returns them per hypothesis)\n    unsupported_claims: assessments.flatMap(h =>\n      (h.unsupported_claims || []).map(c => ({ rank: h.rank, claim: c }))\n    ),\n    contradictions: assessments\n      .filter(h => (h.contradictory_evidence_ids || []).length > 0 || h.assessment === 'CONTRADICTED')\n      .map(h => ({ rank: h.rank, assessment: h.assessment, evidence_ids: h.contradictory_evidence_ids || [] })),\n    missing_information: failure\n      ? ['AI evidence assessment unavailable: ' + failure]\n      : (assessment?.missing_information || [])\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -96
+      ],
+      "id": "37ef04d6-c392-49c5-a44d-c9a97cbbb270",
+      "name": "Parse Evidence Results1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dbbf8cad-b41d-4e65-8513-ca1c7126c1ac",
+              "leftValue": "={{ $json.investigation_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4032,
+        0
+      ],
+      "id": "77b6717f-7569-4af9-a045-e620f215f8f3",
+      "name": "Validation Exists?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validate').first().json;\nconst p = $input.first().json;\n\nconst completenessErrors = v.completeness_errors || [];\nconst evidenceErrors = v.evidence_errors || [];\n\nconst ruleErrors = [\n  ...completenessErrors,\n  ...evidenceErrors\n];\n\n// Check whether Gemini assessment failed\nconst assessmentFailed =\n  p.evidence_assessment_status === 'ERROR' ||\n  p.overall_assessment === 'NOT_ASSESSED';\n\nconst aiSupported =\n  p.overall_assessment === 'SUPPORTED';\n\nconst overallStatus =\n  ruleErrors.length === 0 &&\n  aiSupported &&\n  !assessmentFailed\n    ? 'PASS'\n    : 'REVIEW';\n\n// Combine deterministic errors and Gemini errors\nconst allEvidenceErrors = [\n  ...evidenceErrors,\n  ...(Array.isArray(p.errors) ? p.errors : [])\n];\n\nreturn [{\n  json: {\n    investigation_id: $('Store Investigation Data').first().json.investigation_id,\n    incident_id: $('Validate').first().json.rca.incident_id,\n\n    overall_validation_status: overallStatus,\n\n    validation_summary: assessmentFailed\n      ? 'Evidence assessment failed. Manual review is required.'\n      : ruleErrors.length > 0\n        ? `${ruleErrors.length} rule-based issue(s) found. Human review is required.`\n        : p.overall_summary || `AI evidence assessment: ${p.overall_assessment}. Human review is required.`,\n\n    completeness_check: {\n      status: completenessErrors.length === 0 ? 'PASS' : 'FAIL',\n      errors: completenessErrors\n    },\n\n    evidence_validation: {\n      status: assessmentFailed ? 'ERROR' :\n        allEvidenceErrors.length === 0 ? 'PASS' : 'FAIL',\n      errors: allEvidenceErrors,\n      overall_assessment: p.overall_assessment || 'NOT_ASSESSED',\n      hypothesis_assessments: p.hypothesis_assessments || []\n    },\n\n    overall_assessment: p.overall_assessment || 'NOT_ASSESSED',\n    hypothesis_assessments: p.hypothesis_assessments || [],\n    unsupported_claims: p.unsupported_claims || [],\n    contradictions: p.contradictions || [],\n    missing_information: p.missing_information || [],\n\n    human_review_required: true,\n    validated_at: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        0
+      ],
+      "id": "2e0a380c-4396-49e8-aaac-13844f7de194",
+      "name": "Build Validation Record"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "validation_errors",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "incident_id",
+              "fieldValue": "={{$('Build Validation Record').first().json.incident_id}}"
+            },
+            {
+              "fieldId": "overall_validation_status",
+              "fieldValue": "={{$('Build Validation Record').first().json.overall_validation_status}}"
+            },
+            {
+              "fieldId": "validation_summary",
+              "fieldValue": "={{$('Build Validation Record').first().json.validation_summary}}"
+            },
+            {
+              "fieldId": "evidence_validation",
+              "fieldValue": "={{ $('Build Validation Record').first().json.evidence_validation }}"
+            },
+            {
+              "fieldId": "unsupported_claims",
+              "fieldValue": "={{$('Build Validation Record').first().json.unsupported_claims}}"
+            },
+            {
+              "fieldId": "contradictions",
+              "fieldValue": "={{$('Build Validation Record').first().json.contradictions}}"
+            },
+            {
+              "fieldId": "missing_information",
+              "fieldValue": "={{$('Build Validation Record').first().json.missing_information}}"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{$('Build Validation Record').first().json.human_review_required}}"
+            },
+            {
+              "fieldId": "validated_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            },
+            {
+              "fieldId": "completeness_check",
+              "fieldValue": "={{$('Build Validation Record').first().json.completeness_check}}"
+            },
+            {
+              "fieldId": "investigation_id",
+              "fieldValue": "={{ $('Build Validation Record').first().json.investigation_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4256,
+        96
+      ],
+      "id": "0e7b509c-9fe8-4fcd-88dd-e12b14b91b2d",
+      "name": "Save Validation Results",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "validation_errors",
+        "limit": 1,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "investigation_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Build Validation Record').first().json.investigation_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        3808,
+        0
+      ],
+      "id": "1b4e7494-e3cd-4e11-9614-6bd1097097b1",
+      "name": "Check Existing Validation",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "xbidcydndimoyvxeshxu",
+        "tableId": "validation_errors",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "validation_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Check Existing Validation').first().json.validation_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "investigation_id",
+              "fieldValue": "={{ $('Build Validation Record').first().json.investigation_id }}"
+            },
+            {
+              "fieldId": "incident_id",
+              "fieldValue": "={{ $('Build Validation Record').first().json.incident_id }}"
+            },
+            {
+              "fieldId": "overall_validation_status",
+              "fieldValue": "={{ $('Build Validation Record').first().json.overall_validation_status }}"
+            },
+            {
+              "fieldId": "validation_summary",
+              "fieldValue": "={{ $('Build Validation Record').first().json.validation_summary }}"
+            },
+            {
+              "fieldId": "completeness_check",
+              "fieldValue": "={{ $('Build Validation Record').first().json.completeness_check }}"
+            },
+            {
+              "fieldId": "evidence_validation",
+              "fieldValue": "={{ $('Build Validation Record').first().json.evidence_validation }}"
+            },
+            {
+              "fieldId": "unsupported_claims",
+              "fieldValue": "={{ $('Build Validation Record').first().json.unsupported_claims }}"
+            },
+            {
+              "fieldId": "contradictions",
+              "fieldValue": "={{ $('Build Validation Record').first().json.contradictions }}"
+            },
+            {
+              "fieldId": "missing_information",
+              "fieldValue": "={{ $('Build Validation Record').first().json.missing_information }}"
+            },
+            {
+              "fieldId": "human_review_required",
+              "fieldValue": "={{ $('Build Validation Record').first().json.human_review_required }}"
+            },
+            {
+              "fieldId": "validated_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4256,
+        -96
+      ],
+      "id": "5ab75a15-7a81-4906-b82c-2afcd7e0105c",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "bX97NEHIAEn6nMxn",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const updated = $(\"Update a row\").isExecuted\n  ? $(\"Update a row\").first().json\n  : null;\n\nconst created = $(\"Save Validation Results\").isExecuted\n  ? $(\"Save Validation Results\").first().json\n  : null;\n\nreturn [{\n  json: {\n    saved_validation: updated || created\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4480,
+        0
+      ],
+      "id": "fe050462-0fbf-42ee-aa34-229f65fab086",
+      "name": "Store Validation Data"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    investigation_id: $('Store Investigation Data').first().json.investigation_id,\n    investigation_status: $('Store Investigation Data').first().json.validation_status,\n    evidence_validation_status: $('Build Validation Record').first().json.overall_validation_status\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        4704,
+        0
+      ],
+      "id": "268680e9-e9dc-47b2-9d49-1ffca9fcc9ed",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Build Request": {
+      "main": [
+        [
+          {
+            "node": "AI Investigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Valid Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get incident": {
+      "main": [
+        [
+          {
+            "node": "Get Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Evidence": {
+      "main": [
+        [
+          {
+            "node": "Rebuild Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rebuild Input": {
+      "main": [
+        [
+          {
+            "node": "Build Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Output": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check existing row_failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Result": {
+      "main": [
+        [
+          {
+            "node": "Store Investigation Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Investigation": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Result": {
+      "main": [
+        [
+          {
+            "node": "Store Investigation Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Result": {
+      "main": [
+        [
+          {
+            "node": "If investigation exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Investigation Data": {
+      "main": [
+        [
+          {
+            "node": "RCA Cause Evidence Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RCA Cause Evidence Check": {
+      "main": [
+        [
+          {
+            "node": "RCA Evidence Assessment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RCA Evidence Assessment": {
+      "main": [
+        [
+          {
+            "node": "Parse Evidence Results1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Evidence Assessment Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check existing row_failed": {
+      "main": [
+        [
+          {
+            "node": "If record exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If investigation exists": {
+      "main": [
+        [
+          {
+            "node": "Update Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Failed Data": {
+      "main": [
+        [
+          {
+            "node": "Respond Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If record exists": {
+      "main": [
+        [
+          {
+            "node": "Update Failed Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Failed Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Failed Data": {
+      "main": [
+        [
+          {
+            "node": "Respond Rejected1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Evidence Assessment Error": {
+      "main": [
+        [
+          {
+            "node": "Merge Evidence Assessment Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Evidence Assessment Results": {
+      "main": [
+        [
+          {
+            "node": "Build Validation Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Evidence Results1": {
+      "main": [
+        [
+          {
+            "node": "Merge Evidence Assessment Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation Exists?": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Validation Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Validation Record": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Validation Results": {
+      "main": [
+        [
+          {
+            "node": "Store Validation Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Validation": {
+      "main": [
+        [
+          {
+            "node": "Validation Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Store Validation Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Validation Data": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5d48d314-793c-476a-8b9b-fbad2d4d7d76",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "89d89b66354636f127b505b754f29df55911d8300ae2410492a881e8ab626086"
+  },
+  "nodeGroups": [],
+  "id": "iZtRzDVUOjwFzZVt",
+  "tags": []
+}

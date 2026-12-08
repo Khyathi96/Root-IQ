@@ -1,0 +1,1324 @@
+{
+  "incidents": [
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-AUTH-002",
+      "description": "Synthetic raw-source records for Authentication Token Validation Failures. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-02T10:11:05Z",
+            "service": "auth-service",
+            "level": "ERROR",
+            "message": "JWT signature validation failed because the key ID was not present in the local key set.",
+            "request_id": "REQ-02-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-02T10:12:18Z",
+            "service": "auth-service",
+            "level": "ERROR",
+            "message": "Authentication Token Validation Failures is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-02-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-02T10:13:02Z",
+            "service": "auth-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-02-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-02T10:00:00Z",
+            "service": "auth-service",
+            "metric": "authentication_failure_rate_pct",
+            "value": 0.3,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "metric": "authentication_failure_rate_pct",
+            "value": 34,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-02T10:08:00Z",
+            "service": "auth-service",
+            "release_id": "release-2.1.0",
+            "change_summary": "Synthetic application/configuration change affecting authentication failures.",
+            "change_ticket": "CHG-002"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-02T10:09:00Z",
+            "service": "auth-service",
+            "release_id": "config-2.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-002-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "dependency": "identity-provider",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-02T10:12:00Z",
+            "service": "auth-service",
+            "dependency": "identity-provider",
+            "signal": "diagnostic_observation",
+            "value": "Identity-provider availability and response latency remained within normal bounds.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-CACHE-001",
+      "description": "Synthetic raw-source records for Product Catalog Cache Stampede. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-01T10:11:05Z",
+            "service": "catalog-service",
+            "level": "WARN",
+            "message": "Cache miss rate exceeded the configured alert threshold.",
+            "request_id": "REQ-01-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-01T10:12:18Z",
+            "service": "catalog-service",
+            "level": "ERROR",
+            "message": "Product Catalog Cache Stampede is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-01-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-01T10:13:02Z",
+            "service": "catalog-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-01-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-01T10:00:00Z",
+            "service": "catalog-service",
+            "metric": "cache_hit_ratio_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "cache_hit_ratio_pct",
+            "value": 18,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-01T10:08:00Z",
+            "service": "catalog-service",
+            "release_id": "release-1.1.0",
+            "change_summary": "Synthetic application/configuration change affecting cache stampede.",
+            "change_ticket": "CHG-001"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-01T10:09:00Z",
+            "service": "catalog-service",
+            "release_id": "config-1.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-001-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "catalog-db",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-01T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "catalog-db",
+            "signal": "diagnostic_observation",
+            "value": "Database CPU remained below its critical threshold; this weakens but does not eliminate database saturation as the initiating cause.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-CATALOG-007",
+      "description": "Synthetic raw-source records for Catalog Configuration Regression. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-07T10:11:05Z",
+            "service": "catalog-service",
+            "level": "WARN",
+            "message": "Response serialization failed: unexpected enum value in catalog response.",
+            "request_id": "REQ-07-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-07T10:12:18Z",
+            "service": "catalog-service",
+            "level": "ERROR",
+            "message": "Catalog Configuration Regression is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-07-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-07T10:13:02Z",
+            "service": "catalog-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-07-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-07T10:00:00Z",
+            "service": "catalog-service",
+            "metric": "http_5xx_rate_pct",
+            "value": 0.2,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "http_5xx_rate_pct",
+            "value": 12.4,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-07T10:08:00Z",
+            "service": "catalog-service",
+            "release_id": "release-7.1.0",
+            "change_summary": "Synthetic application/configuration change affecting invalid feature configuration.",
+            "change_ticket": "CHG-007"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-07T10:09:00Z",
+            "service": "catalog-service",
+            "release_id": "config-7.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-007-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "configuration-service",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-07T10:12:00Z",
+            "service": "catalog-service",
+            "dependency": "configuration-service",
+            "signal": "diagnostic_observation",
+            "value": "Downstream database response time remained stable.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-INV-003",
+      "description": "Synthetic raw-source records for Inventory Availability Mismatch. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-03T10:11:05Z",
+            "service": "inventory-service",
+            "level": "WARN",
+            "message": "Inventory read model version is behind the latest reservation event offset.",
+            "request_id": "REQ-03-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-03T10:12:18Z",
+            "service": "inventory-service",
+            "level": "ERROR",
+            "message": "Inventory Availability Mismatch is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-03-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-03T10:13:02Z",
+            "service": "inventory-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-03-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-03T10:00:00Z",
+            "service": "inventory-service",
+            "metric": "consumer_lag_messages",
+            "value": 12,
+            "unit": "messages",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "metric": "consumer_lag_messages",
+            "value": 18450,
+            "unit": "messages",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-03T10:08:00Z",
+            "service": "inventory-service",
+            "release_id": "release-3.1.0",
+            "change_summary": "Synthetic application/configuration change affecting stale inventory data.",
+            "change_ticket": "CHG-003"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-03T10:09:00Z",
+            "service": "inventory-service",
+            "release_id": "config-3.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-003-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "dependency": "inventory-events",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-03T10:12:00Z",
+            "service": "inventory-service",
+            "dependency": "inventory-events",
+            "signal": "diagnostic_observation",
+            "value": "Database query latency remained normal during the mismatch window.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-NOTIFY-004",
+      "description": "Synthetic raw-source records for Notification Delivery Backlog. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-04T10:11:05Z",
+            "service": "notification-service",
+            "level": "WARN",
+            "message": "Notification worker has no available execution slot; message returned to queue.",
+            "request_id": "REQ-04-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-04T10:12:18Z",
+            "service": "notification-service",
+            "level": "ERROR",
+            "message": "Notification Delivery Backlog is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-04-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-04T10:13:02Z",
+            "service": "notification-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-04-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-04T10:00:00Z",
+            "service": "notification-service",
+            "metric": "queue_depth_messages",
+            "value": 140,
+            "unit": "messages",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "metric": "queue_depth_messages",
+            "value": 26800,
+            "unit": "messages",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-04T10:08:00Z",
+            "service": "notification-service",
+            "release_id": "release-4.1.0",
+            "change_summary": "Synthetic application/configuration change affecting message queue backlog.",
+            "change_ticket": "CHG-004"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-04T10:09:00Z",
+            "service": "notification-service",
+            "release_id": "config-4.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-004-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "dependency": "notification-queue",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-04T10:12:00Z",
+            "service": "notification-service",
+            "dependency": "notification-queue",
+            "signal": "diagnostic_observation",
+            "value": "Provider API latency remained within its normal range.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-PROFILE-009",
+      "description": "Synthetic raw-source records for User Profile API Connection Exhaustion. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-09T10:11:05Z",
+            "service": "profile-service",
+            "level": "ERROR",
+            "message": "Connection acquisition timed out; pool has no idle connections.",
+            "request_id": "REQ-09-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-09T10:12:18Z",
+            "service": "profile-service",
+            "level": "ERROR",
+            "message": "User Profile API Connection Exhaustion is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-09-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-09T10:13:02Z",
+            "service": "profile-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-09-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-09T10:00:00Z",
+            "service": "profile-service",
+            "metric": "db_pool_active_pct",
+            "value": 31,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "metric": "db_pool_active_pct",
+            "value": 100,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-09T10:08:00Z",
+            "service": "profile-service",
+            "release_id": "release-9.1.0",
+            "change_summary": "Synthetic application/configuration change affecting database connection pool exhaustion.",
+            "change_ticket": "CHG-009"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-09T10:09:00Z",
+            "service": "profile-service",
+            "release_id": "config-9.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-009-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "dependency": "profile-db",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-09T10:12:00Z",
+            "service": "profile-service",
+            "dependency": "profile-db",
+            "signal": "diagnostic_observation",
+            "value": "Database CPU remained at 42%, weakening a database compute saturation explanation.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-REPORT-010",
+      "description": "Synthetic raw-source records for Scheduled Reporting Jobs Running Out of Memory. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-10T10:11:05Z",
+            "service": "reporting-service",
+            "level": "WARN",
+            "message": "Worker terminated after Java heap space error while merging report partitions.",
+            "request_id": "REQ-10-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-10T10:12:18Z",
+            "service": "reporting-service",
+            "level": "ERROR",
+            "message": "Scheduled Reporting Jobs Running Out of Memory is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-10-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-10T10:13:02Z",
+            "service": "reporting-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-10-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-10T10:00:00Z",
+            "service": "reporting-service",
+            "metric": "heap_utilization_pct",
+            "value": 46,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "metric": "heap_utilization_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "metric": "memory_utilization_pct",
+            "value": 96,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-10T10:08:00Z",
+            "service": "reporting-service",
+            "release_id": "release-10.1.0",
+            "change_summary": "Synthetic application/configuration change affecting memory leak in batch processing.",
+            "change_ticket": "CHG-010"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-10T10:09:00Z",
+            "service": "reporting-service",
+            "release_id": "config-10.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-010-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "dependency": "report-worker",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-10T10:12:00Z",
+            "service": "reporting-service",
+            "dependency": "report-worker",
+            "signal": "diagnostic_observation",
+            "value": "Input batch size and arrival rate remained close to baseline.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-SEARCH-005",
+      "description": "Synthetic raw-source records for Search Results Missing Recent Products. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-05T10:11:05Z",
+            "service": "search-service",
+            "level": "WARN",
+            "message": "Document rejected: field attributes expected object but received string.",
+            "request_id": "REQ-05-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-05T10:12:18Z",
+            "service": "search-service",
+            "level": "ERROR",
+            "message": "Search Results Missing Recent Products is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-05-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-05T10:13:02Z",
+            "service": "search-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-05-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-05T10:00:00Z",
+            "service": "search-service",
+            "metric": "indexing_rejection_rate_pct",
+            "value": 0,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "metric": "indexing_rejection_rate_pct",
+            "value": 22.5,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-05T10:08:00Z",
+            "service": "search-service",
+            "release_id": "release-5.1.0",
+            "change_summary": "Synthetic application/configuration change affecting search index synchronization lag.",
+            "change_ticket": "CHG-005"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-05T10:09:00Z",
+            "service": "search-service",
+            "release_id": "config-5.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-005-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "dependency": "search-index",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-05T10:12:00Z",
+            "service": "search-service",
+            "dependency": "search-index",
+            "signal": "diagnostic_observation",
+            "value": "Search cluster CPU and query latency remained normal.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-SHIP-008",
+      "description": "Synthetic raw-source records for Shipment Tracking Requests Timing Out. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-08T10:11:05Z",
+            "service": "shipping-service",
+            "level": "WARN",
+            "message": "Carrier adapter deadline exceeded before upstream response completed.",
+            "request_id": "REQ-08-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-08T10:12:18Z",
+            "service": "shipping-service",
+            "level": "ERROR",
+            "message": "Shipment Tracking Requests Timing Out is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-08-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-08T10:13:02Z",
+            "service": "shipping-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-08-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-08T10:00:00Z",
+            "service": "shipping-service",
+            "metric": "dependency_timeout_rate_pct",
+            "value": 0.4,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "metric": "dependency_timeout_rate_pct",
+            "value": 17.8,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "metric": "error_rate_pct",
+            "value": 3.6,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "metric": "cpu_utilization_pct",
+            "value": 61,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-08T10:08:00Z",
+            "service": "shipping-service",
+            "release_id": "release-8.1.0",
+            "change_summary": "Synthetic application/configuration change affecting downstream dependency timeout.",
+            "change_ticket": "CHG-008"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-08T10:09:00Z",
+            "service": "shipping-service",
+            "release_id": "config-8.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-008-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "dependency": "carrier-api",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-08T10:12:00Z",
+            "service": "shipping-service",
+            "dependency": "carrier-api",
+            "signal": "diagnostic_observation",
+            "value": "Shipping-service CPU and memory remained within normal operating ranges.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    },
+    {
+      "dataset_name": "RootIQ Synthetic Multi-Incident Dataset",
+      "dataset_version": "2.0",
+      "synthetic_only": true,
+      "incident_id": "INC-UPLOAD-006",
+      "description": "Synthetic raw-source records for Document Upload Failures. Values are illustrative, not production data.",
+      "sources": {
+        "application_logs": [
+          {
+            "raw_record_id": "LOG-001",
+            "timestamp": "2026-11-06T10:11:05Z",
+            "service": "document-service",
+            "level": "ERROR",
+            "message": "Object storage returned 503 SlowDown; immediate retry scheduled.",
+            "request_id": "REQ-06-001"
+          },
+          {
+            "raw_record_id": "LOG-002",
+            "timestamp": "2026-11-06T10:12:18Z",
+            "service": "document-service",
+            "level": "ERROR",
+            "message": "Document Upload Failures is affecting requests; operational alert threshold exceeded.",
+            "request_id": "REQ-06-002"
+          },
+          {
+            "raw_record_id": "LOG-003",
+            "timestamp": "2026-11-06T10:13:02Z",
+            "service": "document-service",
+            "level": "INFO",
+            "message": "Diagnostic sample confirms the affected processing path is active; further isolation is required.",
+            "request_id": "REQ-06-003"
+          }
+        ],
+        "metrics": [
+          {
+            "raw_record_id": "MET-001",
+            "timestamp": "2026-11-06T10:00:00Z",
+            "service": "document-service",
+            "metric": "storage_throttle_rate_pct",
+            "value": 0.1,
+            "unit": "%",
+            "window": "10:00-10:05 UTC"
+          },
+          {
+            "raw_record_id": "MET-002",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "metric": "storage_throttle_rate_pct",
+            "value": 29,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-003",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "metric": "error_rate_pct",
+            "value": 8.2,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-004",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "metric": "cpu_utilization_pct",
+            "value": 42,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          },
+          {
+            "raw_record_id": "MET-005",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "metric": "memory_utilization_pct",
+            "value": 71,
+            "unit": "%",
+            "window": "10:10-10:15 UTC"
+          }
+        ],
+        "deployment_changes": [
+          {
+            "raw_record_id": "DEP-001",
+            "timestamp": "2026-11-06T10:08:00Z",
+            "service": "document-service",
+            "release_id": "release-6.1.0",
+            "change_summary": "Synthetic application/configuration change affecting object storage throttling.",
+            "change_ticket": "CHG-006"
+          },
+          {
+            "raw_record_id": "DEP-002",
+            "timestamp": "2026-11-06T10:09:00Z",
+            "service": "document-service",
+            "release_id": "config-6.2",
+            "change_summary": "No additional infrastructure deployment recorded during the incident window.",
+            "change_ticket": "CHG-006-B"
+          }
+        ],
+        "dependency_signals": [
+          {
+            "raw_record_id": "DEP-SIG-001",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "dependency": "object-storage",
+            "signal": "dependency_health",
+            "value": "degraded",
+            "unit": "categorical",
+            "status": "degraded"
+          },
+          {
+            "raw_record_id": "DEP-SIG-002",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "dependency": "observability-agent",
+            "signal": "dependency_p95_latency_ms",
+            "value": 38,
+            "unit": "ms",
+            "status": "healthy"
+          },
+          {
+            "raw_record_id": "DEP-SIG-003",
+            "timestamp": "2026-11-06T10:12:00Z",
+            "service": "document-service",
+            "dependency": "object-storage",
+            "signal": "diagnostic_observation",
+            "value": "Application CPU remained moderate, so local compute saturation is not strongly supported.",
+            "unit": "text",
+            "status": "context"
+          }
+        ]
+      }
+    }
+  ]
+}
